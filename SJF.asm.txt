@@ -1,0 +1,30 @@
+; Shortest Job First (non-preemptive)
+; SI already points to the earliest unfinished job.
+; Main has moved the clock forward if the CPU was idle.
+chooseSJF proc
+    mov di,si   ; Start with a ready job
+    xor si,si   ; Scan from P1
+sjScan:
+    cmp used[si],0
+    jne sjNext   ; Ignore completed jobs
+    mov ax,atime[si]
+    cmp ax,clocknow
+    ja sjNext   ; Ignore future arrivals
+    mov bx,burst[si]
+    cmp bx,burst[di]
+    jb sjTake   ; Prefer a shorter burst
+    ja sjNext   ; Reject a longer burst
+    cmp ax,atime[di]    ; Same burst: earlier arrival wins
+    ja sjNext
+    jb sjTake
+    cmp si,di   ; Same arrival: lower ID wins
+    jae sjNext
+sjTake:
+    mov di,si
+sjNext:
+    add si,2
+    cmp si,nbytes
+    jb sjScan
+    mov si,di   ; Return selected word offset
+    ret
+chooseSJF endp
